@@ -1,0 +1,13 @@
+{
+  "buildCommand": "echo 'no build needed'",
+  "outputDirectory": "public",
+  "installCommand": "composer install --no-dev --optimize-autoloader",
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.3"
+    }
+  },
+  "routes": [
+    { "src": "/(.*)", "dest": "/api/index.php" }
+  ]
+}
