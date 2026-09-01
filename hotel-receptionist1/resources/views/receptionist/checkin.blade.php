@@ -79,17 +79,30 @@
       <input type="text" name="guest_name" placeholder="Nama tamu" required
              class="h-11 rounded-xl border-[1.5px] border-[#E9E3D4] px-3 text-[13px]">
       <div class="flex gap-2">
-        <input type="text" name="arrival" placeholder="Tiba (mis. 30 Jul)" required
-               class="flex-1 h-11 rounded-xl border-[1.5px] border-[#E9E3D4] px-3 text-[12px]">
-        <input type="text" name="departure" placeholder="Berangkat (mis. 1 Agu)" required
-               class="flex-1 h-11 rounded-xl border-[1.5px] border-[#E9E3D4] px-3 text-[12px]">
+        <div class="flex-1">
+          <label for="arrival" class="block text-[10px] font-semibold text-ink-soft mb-1">Tiba</label>
+          <input type="date" id="arrival" name="arrival" min="{{ now()->format('Y-m-d') }}" required
+                 class="w-full h-11 rounded-xl border-[1.5px] border-[#E9E3D4] bg-white px-3 text-[12px] text-ink">
+        </div>
+        <div class="flex-1">
+          <label for="departure" class="block text-[10px] font-semibold text-ink-soft mb-1">Berangkat</label>
+          <input type="date" id="departure" name="departure" min="{{ now()->format('Y-m-d') }}" required
+                 class="w-full h-11 rounded-xl border-[1.5px] border-[#E9E3D4] bg-white px-3 text-[12px] text-ink">
+        </div>
       </div>
       <div class="flex gap-2">
-        <input type="number" name="guest_count" min="1" placeholder="Jml tamu" required
-               class="flex-1 h-11 rounded-xl border-[1.5px] border-[#E9E3D4] px-3 text-[12px]">
-        <input type="number" name="nights" min="1" placeholder="Jml malam" required
-               class="flex-1 h-11 rounded-xl border-[1.5px] border-[#E9E3D4] px-3 text-[12px]">
+        <div class="flex-1">
+          <label for="guest_count" class="block text-[10px] font-semibold text-ink-soft mb-1">Jumlah tamu</label>
+          <input type="number" id="guest_count" name="guest_count" min="1" placeholder="Jml tamu" required
+                 class="w-full h-11 rounded-xl border-[1.5px] border-[#E9E3D4] px-3 text-[12px]">
+        </div>
+        <div class="flex-1">
+          <label for="nights" class="block text-[10px] font-semibold text-ink-soft mb-1">Jumlah malam</label>
+          <input type="number" id="nights" name="nights" min="1" placeholder="Otomatis" required readonly
+                 class="w-full h-11 rounded-xl border-[1.5px] border-[#E9E3D4] bg-[#F8F6F0] px-3 text-[12px] text-ink">
+        </div>
       </div>
+      <p id="date-help" class="text-[10px] text-ink-soft -mt-1">Pilih tanggal tiba dan berangkat. Jumlah malam dihitung otomatis.</p>
       <button type="submit" class="h-11 rounded-xl border-[1.5px] border-forest text-forest font-semibold text-[12.5px]">
         SIMPAN RESERVASI BARU
       </button>
@@ -97,3 +110,59 @@
   </details>
 
 @endsection
+
+@push('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const arrival = document.getElementById('arrival');
+    const departure = document.getElementById('departure');
+    const nights = document.getElementById('nights');
+    const help = document.getElementById('date-help');
+
+    if (!arrival || !departure || !nights) return;
+
+    function updateNights() {
+      if (!arrival.value) {
+        departure.min = '{{ now()->format('Y-m-d') }}';
+        nights.value = '';
+        help.textContent = 'Pilih tanggal tiba dan berangkat. Jumlah malam dihitung otomatis.';
+        help.className = 'text-[10px] text-ink-soft -mt-1';
+        return;
+      }
+
+      departure.min = arrival.value;
+
+      if (!departure.value) {
+        nights.value = '';
+        help.textContent = 'Sekarang pilih tanggal berangkat.';
+        help.className = 'text-[10px] text-ink-soft -mt-1';
+        return;
+      }
+
+      const start = new Date(arrival.value + 'T00:00:00');
+      const end = new Date(departure.value + 'T00:00:00');
+      const diff = Math.round((end - start) / 86400000);
+
+      if (diff > 0) {
+        nights.value = diff;
+        help.textContent = diff + ' malam';
+        help.className = 'text-[10px] text-sage font-semibold -mt-1';
+      } else {
+        nights.value = '';
+        help.textContent = 'Tanggal berangkat harus setelah tanggal tiba.';
+        help.className = 'text-[10px] text-wine font-semibold -mt-1';
+      }
+    }
+
+    arrival.addEventListener('change', function () {
+      if (departure.value && departure.value < arrival.value) {
+        departure.value = '';
+      }
+      updateNights();
+    });
+
+    departure.addEventListener('change', updateNights);
+    updateNights();
+  });
+</script>
+@endpush
